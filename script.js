@@ -15,7 +15,25 @@ function distributeColegiatura(plan,total){
   else if(plan==="Plan A - 11 pagos"){const i=total*.16,c=(total-i)/11;s.push({month:0,label:"Cuota Inicial (16%)",amount:i});for(let x=1;x<=11;x++)s.push({month:x,label:`Cuota ${x}`,amount:c});}
   else if(plan==="Plan B - 2 pagos"){const i=total*.55;s.push({month:0,label:"Cuota Inicial — Colegiatura",amount:i});s.push({month:4,label:"Cuota Final — Colegiatura",amount:total-i});}
   else if(plan==="Plan C - 1 pago"){s.push({month:0,label:"Pago Único — Colegiatura",amount:total});}
+  else if(plan.startsWith("Plan Especial")){
+    // Ingreso a mitad de año (como en Odoo): 16% inicial + N cuotas mensuales desde febrero
+    const n=plan.includes("6")?6:5,i=total*.16,c=(total-i)/n;
+    s.push({month:0,label:"Cuota Inicial (16%) — Al inscribirse",amount:i});
+    for(let x=1;x<=n;x++)s.push({month:x,label:`Cuota ${x} — ${mesesEnero[x-1]} ${anioEnero}`,amount:c});
+  }
   return s;
+}
+// Ingreso desde enero: año escolar 2026-2027 → cuotas a partir de febrero 2027
+const anioEnero=2027,mesesEnero=["Febrero","Marzo","Abril","Mayo","Junio","Julio"];
+let modalidad="completo";
+function setModalidad(m){
+  modalidad=m;
+  document.querySelectorAll("#modalidadToggle .toggle-btn").forEach(b=>b.classList.toggle("active",b.dataset.val===m));
+  $("eneroConfig").classList.toggle("hidden",m!=="enero");
+  $("planesCompleto").classList.toggle("hidden",m==="enero");
+  $("planesEnero").classList.toggle("hidden",m!=="enero");
+  document.querySelectorAll('input[name="plan"]').forEach(r=>r.checked=false);
+  recalculate();
 }
 function distributeExtraCost(d,t){d=parseInt(d)||1;return d===1?[t]:Array.from({length:d},()=>t/d);}
 function fmt(n){return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -77,6 +95,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   $("btnAddDiscount").addEventListener("click",()=>{addDiscount();recalculate();});
   $("btnAddExtraProgram").addEventListener("click",()=>{addExtraProgram();recalculate();});
   $("btnGenerarPDF").addEventListener("click",generatePDF);
+  document.querySelectorAll("#modalidadToggle .toggle-btn").forEach(b=>b.addEventListener("click",()=>setModalidad(b.dataset.val)));
+  $("inputDescEnero").addEventListener("input",recalculate);
 
   addStudent();
   $("inputFamilia").focus();
@@ -175,6 +195,8 @@ function recalculate(){
   $("rFechaVencimiento").textContent=window._fechaVencimiento;
   $("rFamilia").textContent=familia?titleCase(familia):"—";
   $("rPlan").textContent=plan||"—";
+  $("rModalidad").classList.toggle("hidden",modalidad!=="enero");
+  const descEnero=modalidad==="enero"?Math.min(100,Math.max(0,parseFloat($("inputDescEnero").value)||0)):0;
   $("rCantEstudiantes").textContent=students.length||"0";
 
   // Seniority
@@ -206,6 +228,7 @@ function recalculate(){
     dR.push({est:idx+1,concepto:`Colegiatura Base — ${display}`,base,pct:100,monto:base});cost+=base;bS+=base;
     const fA=yearFinal[anio]?.[nivel];
     if(fA!=null){const d=cost-fA;if(d>0){dR.push({est:idx+1,concepto:`Desc. Antigüedad (${anio})`,base:cost,pct:-(d/cost)*100,monto:d});cost=fA;}}
+    if(descEnero>0){const d=cost*(descEnero/100);dR.push({est:idx+1,concepto:"Desc. Ingreso desde Enero",base:cost,pct:-descEnero,monto:d});cost-=d;}
     if(pD>0){const d=cost*(pD/100);dR.push({est:idx+1,concepto:"Desc. Plan",base:cost,pct:-pD,monto:d});cost-=d;}
     const fP=familyDiscounts[idx]||0;
     if(fP>0){const d=cost*(fP/100);dR.push({est:idx+1,concepto:"Desc. Familiar",base:cost,pct:-fP,monto:d});cost-=d;}

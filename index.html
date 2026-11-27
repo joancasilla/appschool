@@ -116,11 +116,31 @@
               </div>
               <h2 class="text-lg font-extrabold text-slate-800">Plan de pago</h2>
             </div>
-            <div class="grid gap-2.5">
+            <!-- Modalidad: año completo o ingreso desde enero -->
+            <div class="mb-4">
+              <p class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-2">Período del presupuesto</p>
+              <div id="modalidadToggle" class="toggle-group w-full">
+                <button type="button" class="toggle-btn flex-1 active" data-val="completo">Año completo</button>
+                <button type="button" class="toggle-btn flex-1" data-val="enero">Ingreso desde enero</button>
+              </div>
+              <div id="eneroConfig" class="hidden mt-3 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="inputDescEnero" class="text-[12px] font-semibold text-amber-800">Desc. ingreso a mitad de año</label>
+                  <div class="flex items-center gap-1"><input type="number" id="inputDescEnero" step="0.01" min="0" max="100" value="35" class="w-16 px-2 py-1 bg-white border border-amber-200 rounded-lg text-sm text-right"><span class="text-[10px] text-amber-700 font-bold">%</span></div>
+                </div>
+                <p class="text-[10px] text-amber-700 mt-1">Así se registran en Odoo los ingresos de enero y febrero: 35% de descuento especial, cuota inicial de 16% y el resto en 5 o 6 cuotas mensuales.</p>
+              </div>
+            </div>
+            <div id="planesCompleto" class="grid gap-2.5">
               <label class="plan-card"><input type="radio" name="plan" value="Plan A - 10 pagos"><div class="plan-card-inner"><div><p class="font-bold text-sm">Plan A — 10 cuotas</p><p class="text-[11px] text-slate-400">16% inicial + 10 mensuales</p></div><span class="plan-check"></span></div></label>
               <label class="plan-card"><input type="radio" name="plan" value="Plan A - 11 pagos"><div class="plan-card-inner"><div><p class="font-bold text-sm">Plan A — 11 cuotas</p><p class="text-[11px] text-slate-400">16% inicial + 11 mensuales</p></div><span class="plan-check"></span></div></label>
               <label class="plan-card"><input type="radio" name="plan" value="Plan B - 2 pagos"><div class="plan-card-inner"><div><p class="font-bold text-sm">Plan B — 2 pagos</p><p class="text-[11px] text-slate-400">55% + 45% dic. · <span class="text-emerald-600 font-semibold">8% desc.</span></p></div><span class="plan-check"></span></div></label>
               <label class="plan-card"><input type="radio" name="plan" value="Plan C - 1 pago"><div class="plan-card-inner"><div><p class="font-bold text-sm">Plan C — Pago único</p><p class="text-[11px] text-slate-400">100% al inicio · <span class="text-emerald-600 font-semibold">16% desc.</span></p></div><span class="plan-check"></span></div></label>
+            </div>
+            <div id="planesEnero" class="grid gap-2.5 hidden">
+              <label class="plan-card"><input type="radio" name="plan" value="Plan Especial - 5 pagos"><div class="plan-card-inner"><div><p class="font-bold text-sm">Plan Especial — 5 cuotas</p><p class="text-[11px] text-slate-400">16% inicial + 5 mensuales (feb. a jun.)</p></div><span class="plan-check"></span></div></label>
+              <label class="plan-card"><input type="radio" name="plan" value="Plan Especial - 6 pagos"><div class="plan-card-inner"><div><p class="font-bold text-sm">Plan Especial — 6 cuotas</p><p class="text-[11px] text-slate-400">16% inicial + 6 mensuales (feb. a jul.)</p></div><span class="plan-check"></span></div></label>
+              <label class="plan-card"><input type="radio" name="plan" value="Plan C - 1 pago"><div class="plan-card-inner"><div><p class="font-bold text-sm">Plan C — Pago único</p><p class="text-[11px] text-slate-400">100% al inscribirse · <span class="text-emerald-600 font-semibold">16% desc.</span></p></div><span class="plan-check"></span></div></label>
             </div>
           </div>
           <div class="flex justify-between mt-4 step-nav">
@@ -177,6 +197,7 @@
                 <div class="text-right">
                   <p class="text-brand-500 text-[11px] font-extrabold uppercase tracking-[0.2em]">Información de Colegiatura</p>
                   <p class="text-brand-500 text-[13px] font-extrabold mt-0.5">Año Escolar 2026 – 2027</p>
+                  <p id="rModalidad" class="hidden text-[11px] font-bold text-amber-600 mt-0.5">Ingreso desde enero 2027</p>
                   <div class="text-[11px] text-slate-400 mt-1">Emisión: <strong class="text-slate-600" id="rFechaEmision">—</strong> <span class="mx-1 text-slate-300">|</span> Vence: <strong class="text-slate-600" id="rFechaVencimiento">—</strong></div>
                 </div>
               </div>
