@@ -33,7 +33,13 @@ function setModalidad(m){
   $("planesCompleto").classList.toggle("hidden",m==="enero");
   $("planesEnero").classList.toggle("hidden",m!=="enero");
   document.querySelectorAll('input[name="plan"]').forEach(r=>r.checked=false);
+  // Programas de la tarde: 1/2/10 cuotas en año completo; 1/5/6 cuotas si entra en enero
+  document.querySelectorAll(".prog-dist").forEach(s=>{const p=s.value;s.innerHTML=progDistOptions();if(s.querySelector(`option[value="${p}"]`))s.value=p;});
   recalculate();
+}
+function progDistOptions(){
+  const n=modalidad==="enero"?[1,5,6]:[1,2,10];
+  return n.map(x=>`<option value="${x}">${x} cuota${x>1?"s":""}</option>`).join("");
 }
 function distributeExtraCost(d,t){d=parseInt(d)||1;return d===1?[t]:Array.from({length:d},()=>t/d);}
 function fmt(n){return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -175,7 +181,7 @@ function addExtraProgram(){
     <button type="button" class="btn-x"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
   </div>
   <div class="flex items-center gap-2 mt-2">
-    <select class="prog-dist px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px]"><option value="1">1 cuota</option><option value="2">2 cuotas</option><option value="10">10 cuotas</option></select>
+    <select class="prog-dist px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px]">${progDistOptions()}</select>
     <div class="toggle-group"><button type="button" class="toggle-btn" data-val="0">Desde Inicial</button><button type="button" class="toggle-btn active" data-val="1">Desde Cuota 1</button></div>
   </div>`;
   div.querySelectorAll(".toggle-btn").forEach(b=>b.addEventListener("click",()=>{const g=b.closest(".toggle-group");g.querySelectorAll(".toggle-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");recalculate();}));
@@ -265,7 +271,7 @@ function recalculate(){
     pSch.forEach(p=>{const m=p.months.find(m=>m.month===month);if(m)progs.push({name:p.name,cuotaNum:m.cuotaNum,amount:m.amount});});
     const cA=coleg?coleg.amount:0,pA=progs.reduce((s,p)=>s+p.amount,0),tot=cA+pA;sP+=tot;
     let con="";
-    if(coleg&&progs.length){if(/^Cuota \d+$/.test(coleg.label))con=`${coleg.label} <span class="text-slate-400">+</span> ${progs.map(p=>p.name).join(", ")}`;
+    if(coleg&&progs.length){if(/^Cuota \d+( — \S+ \d{4})?$/.test(coleg.label))con=`${coleg.label} <span class="text-slate-400">+</span> ${progs.map(p=>p.name).join(", ")}`;
       else con=`${coleg.label} <span class="text-slate-400">+</span> ${progs.map(p=>`Cuota ${p.cuotaNum} — ${p.name}`).join(" + ")}`;}
     else if(coleg)con=coleg.label;else con=progs.map(p=>`Cuota ${p.cuotaNum} — ${p.name}`).join(" + ");
     const tr=document.createElement("tr");tr.innerHTML=`<td>${con}</td><td class="text-right font-mono">${cA>0?"RD$ "+fmt(cA):"—"}</td><td class="text-right font-mono">${pA>0?"RD$ "+fmt(pA):"—"}</td><td class="text-right font-mono font-bold">RD$ ${fmt(tot)}</td>`;tbA.appendChild(tr);});
